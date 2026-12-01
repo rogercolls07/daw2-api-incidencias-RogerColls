@@ -26,3 +26,33 @@ export function getById(req: Request, res: Response, next: NextFunction): void {
     next(error);
   }
 }
+
+export function create(req: Request, res: Response, next: NextFunction): void {
+  try {
+    const body: unknown = req.body;
+
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      throw new HttpError('El body debe ser un objeto JSON', 400);
+    }
+
+    const { title, priority } = body as Record<string, unknown>;
+
+    if (typeof title !== 'string' || title.trim() === '') {
+      throw new HttpError(
+        'El título es obligatorio y no puede estar vacío',
+        400
+      );
+    }
+    if (priority !== 'low' && priority !== 'high') {
+      throw new HttpError("La prioridad debe ser 'low' o 'high'", 400);
+    }
+
+    const created = incidentService.create({
+      title: title.trim(),
+      priority,
+    });
+    res.status(201).json({ data: created });
+  } catch (error) {
+    next(error);
+  }
+}

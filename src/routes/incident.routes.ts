@@ -7,3 +7,5 @@ router.get('/', incidentController.getAll);
 router.get('/:id', incidentController.getById);
 
 export default router;
+
+router.post('/', incidentController.create);
